@@ -198,7 +198,7 @@
     .plan-profile div { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 4px; text-align: center; }
     .plan-profile span { display: block; font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
     .plan-profile b { font-size: 0.85rem; color: var(--accent-color); }
-    .spare-finder { display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: start; }
+    .spare-finder { display: grid; grid-template-columns: 1fr 112px; gap: 12px; align-items: start; }
     .spare-rack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .spare-rack div { display: flex; justify-content: center; gap: 6px; }
     .spare-pin { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.8rem; cursor: pointer; padding: 0; }
@@ -210,9 +210,9 @@
     .spare-note { font-size: 0.75rem; line-height: 1.45; margin-bottom: 8px; }
     .spare-adjust { display: flex; gap: 6px; align-items: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; flex-wrap: wrap; }
     .spare-adjust .btn { min-width: 36px; }
-    .spare-lane { width: 120px; height: auto; display: block; }
+    .spare-lane { width: 112px; height: auto; display: block; }
     .spare-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 380px) { .spare-finder { grid-template-columns: 1fr 96px; } .spare-lane { width: 96px; } }
+    @media (max-width: 380px) { .spare-finder { grid-template-columns: 1fr 100px; } .spare-lane { width: 100px; } }
   </style>
 </head>
 <body>
@@ -825,7 +825,7 @@
                 <span style="flex-basis: 100%;">+ moves your feet left, − right. Saved for this leave.</span>
               </div>
             </div>
-            <svg class="spare-lane" id="spare-lane" viewBox="0 0 140 420" role="img" aria-label="Spare line on the lane"></svg>
+            <svg class="spare-lane" id="spare-lane" viewBox="0 0 112 620" role="img" aria-label="Spare line on the lane"></svg>
           </div>
           <div class="spare-settings">
             <div class="form-group">
@@ -2881,7 +2881,7 @@
     let sparePins = [10];
     let spareAdjust = {};
 
-    const spareFmt = b => { const r = Math.round(b * 2) / 2; return Number.isInteger(r) ? String(r) : `${Math.floor(r)}½`; };
+    const spareFmt = b => { const r = Math.round(b * 2) / 2; return Number.isInteger(r) ? String(r) : `${Math.floor(r) || ''}½`; };
     const pinBoard = pin => 0.5 + (LANE.widthIn / 2 - pin.dx) / LANE.boardIn;
     const pinDistIn = pin => LANE.headPinIn + pin.row * ROW_IN;
     const pinById = id => PINS.find(p => p.id === id);
@@ -2903,6 +2903,44 @@
       return groups;
     }
 
+    // Two-pin splits a straight ball can convert, using standard methods:
+    // sleeper (pin directly behind): hit the front pin full; baby split (2-7, 3-10): fit the ball
+    // between; pin-to-pin (5-7, 5-10, 4-9, 6-8...): cut the front pin so it slides into the back one.
+    // Returns null when the split should be played for the sure pin instead.
+    const SPLIT_MAX_CUT_DEG = 62;     // thinner than this and the cut is too fine to repeat
+    const SPLIT_MAX_SLIDE_IN = 25;    // farther than this and the pin rarely reaches
+    function splitShot(ids, spread) {
+      if (ids.length !== 2) return null;
+      const [f, r] = ids.map(pinById).sort((a, b) => a.row - b.row);
+      const label = ids.slice().sort((a, b) => a - b).join('-');
+      const dist = pinDistIn(f);
+      if (f.row === r.row) return null;
+      if (f.dx === r.dx) {
+        return { board: pinBoard(f), dist, aimIds: ids, single: false,
+                 note: `Sleeper (${label}): hit the ${f.id}-pin full so it drives straight back into the ${r.id}.` };
+      }
+      if (spread <= 12) {
+        // Favour the front pin a little: the ball deflects off it into the back pin.
+        const mid = (pinBoard(f) + pinBoard(r)) / 2;
+        return { board: mid + (pinBoard(f) - mid) * 0.2, dist, aimIds: ids, single: false,
+                 note: `Baby split (${label}): the ball fits between. Catch the ${f.id}-pin on its ${r.dx > f.dx ? 'right' : 'left'} side and let the ball carry through into the ${r.id}.` };
+      }
+      const ux = (r.dx - f.dx), uy = (r.row - f.row) * ROW_IN, len = Math.hypot(ux, uy);
+      const cutDeg = Math.asin(Math.abs(ux) / len) * 180 / Math.PI;
+      if (cutDeg > SPLIT_MAX_CUT_DEG || len > SPLIT_MAX_SLIDE_IN) return null;
+      // The pin leaves along the line from the contact point through its centre, so the ball's
+      // centre must pass that far to the far side of the pin from the target pin.
+      const reach = BALL_R_IN + PIN_R_IN;
+      const ballDx = f.dx - reach * ux / len;
+      const window = reach * Math.cos(cutDeg * Math.PI / 180) * Math.atan(2 * PIN_R_IN / len) / LANE.boardIn;
+      const side = ux < 0 ? 'right' : 'left', toward = ux < 0 ? 'left' : 'right';
+      const sure = Math.abs(f.dx) <= Math.abs(r.dx) ? f : r, other = sure === f ? r : f;
+      return { board: 0.5 + (LANE.widthIn / 2 - ballDx) / LANE.boardIn, dist, aimIds: ids, single: false,
+               slide: { from: f.id, to: r.id },
+               note: `Pin-to-pin split (${label}): hit the ${f.id}-pin thin on its ${side} side so it slides ${toward} into the ${r.id}. `
+                 + `Very little room: about ±${spareFmt(Math.max(window, 0.5))} board at the pin. Need the sure count? Tap the ${other.id} off and take the ${sure.id}.` };
+    }
+
     // Where the centre of the ball should arrive (board, distance) for the pins left standing.
     function spareTarget(ids) {
       const groups = pinGroups(ids);
@@ -2910,15 +2948,12 @@
       const spread = Math.max(...boards) - Math.min(...boards);
       let aimIds = ids, note = '';
       if (groups.length > 1) {
-        if (spread <= 12) {
-          note = 'Baby split: the ball has to fit between and take both pins. Hit the line exactly.';
-          const front = Math.min(...ids.map(id => pinById(id).row));
-          return { board: (Math.max(...boards) + Math.min(...boards)) / 2, dist: LANE.headPinIn + front * ROW_IN, aimIds, note, single: false };
-        }
+        const split = splitShot(ids, spread);
+        if (split) return split;
         // Wide split: take the side with more pins (ties: the pin nearer the front, then nearer the middle).
         const score = g => g.length * 100 - Math.min(...g.map(id => pinById(id).row)) * 10 - Math.min(...g.map(id => Math.abs(pinById(id).dx))) / 6;
         aimIds = groups.sort((a, b) => score(b) - score(a))[0];
-        note = `Wide split: make the sure ${aimIds.length > 1 ? 'pins' : 'pin'} (${aimIds.join('-')}) rather than chase both. Tap a pin off to aim at the other side.`;
+        note = `Split: ${ids.slice().sort((a, b) => a - b).join('-')} can't realistically be made with a straight ball. Take the sure ${aimIds.length > 1 ? 'pins' : 'pin'} (${aimIds.join('-')}). Tap a pin off to aim at the other side.`;
       }
       const pins = aimIds.map(pinById);
       const frontRow = Math.min(...pins.map(p => p.row));
@@ -2994,63 +3029,73 @@
       try { localStorage.setItem('bowling_spare_notes', document.getElementById('spare-notes').value); } catch (e) {}
     };
 
-    // The lane is drawn shortened so it fits, but the pin deck is drawn at true scale (same
-    // inches per pixel across and down) so the pins keep their real size and spacing.
-    const SPARE_SVG = { left: 10, width: 120, top: 10, laneHeight: 230 };
+    // One true scale for the whole drawing (same inches per pixel across and down), so pins are
+    // their real size and the ball's line is straight. A full lane at that scale is far too tall
+    // for a phone, so only two windows are drawn: the pin deck and the first 16 ft (foul line
+    // and arrows), with a break for the ~42 ft between them.
+    const SPARE_SVG = { left: 6, width: 100, top: 8, gap: 24, approachIn: 16 * 12 };
     function drawSpareLane(line) {
-      const { left, width, top, laneHeight } = SPARE_SVG;
-      const k = width / LANE.widthIn;                              // px per inch across the lane (and in the deck)
-      const deckStart = LANE.headPinIn - BALL_R_IN - PIN_R_IN - 2;  // where the true-scale deck begins
-      const deckEnd = LANE.headPinIn + 3 * ROW_IN + PIN_R_IN + 6;
-      const deckY = top + (deckEnd - deckStart) * k;               // screen y where the deck meets the lane
-      const foulY = deckY + laneHeight;
-      const laneScale = laneHeight / deckStart;
+      const { left, width, top, gap, approachIn } = SPARE_SVG;
+      const k = width / LANE.widthIn;
+      const deckFrom = LANE.headPinIn - BALL_R_IN - PIN_R_IN - 6;
+      const deckTo = LANE.headPinIn + 3 * ROW_IN + PIN_R_IN + 6;
+      const deckH = (deckTo - deckFrom) * k, appTop = top + deckH + gap, foulY = appTop + approachIn * k;
       const xOf = b => left + (39.5 - b) * LANE.boardIn * k;
-      const yOf = d => d >= deckStart ? top + (deckEnd - d) * k : deckY + (deckStart - d) * laneScale;
-      document.getElementById('spare-lane').setAttribute('viewBox', `0 0 ${left * 2 + width} ${Math.ceil(foulY + 22)}`);
+      const windows = [
+        { id: 'deck', from: deckFrom, to: deckTo, y0: top, yOf: d => top + (deckTo - d) * k },
+        { id: 'app', from: 0, to: approachIn, y0: appTop, yOf: d => appTop + (approachIn - d) * k }
+      ];
+      const svgEl = document.getElementById('spare-lane');
+      svgEl.setAttribute('viewBox', `0 0 ${left * 2 + width} ${(foulY + 22).toFixed(1)}`);
 
-      let svg = `<defs><clipPath id="spare-clip"><rect x="${left}" y="${top}" width="${width}" height="${foulY - top}"/></clipPath></defs>`;
-      svg += `<rect x="${left}" y="${top}" width="${width}" height="${foulY - top}" fill="#c9a26b" opacity="0.22" stroke="#475569"/>`;
-      svg += `<rect x="${left}" y="${top}" width="${width}" height="${deckY - top}" fill="#c9a26b" opacity="0.12"/>`;
-      svg += `<line x1="${left}" y1="${deckY}" x2="${left + width}" y2="${deckY}" stroke="#475569" stroke-dasharray="3 3"/>`;
-      svg += `<line x1="${left}" y1="${foulY}" x2="${left + width}" y2="${foulY}" stroke="#94a3b8" stroke-width="1.5"/>`;
-      ARROW_BOARDS.forEach(b => {
-        const x = xOf(b), y = yOf(arrowDistIn(b));
-        const on = line && b === line.arrow;
-        svg += `<polygon points="${x},${y - 6} ${x - 3},${y + 3} ${x + 3},${y + 3}" fill="${on ? 'var(--accent-color)' : '#64748b'}"/>`;
+      const at = line ? d => line.laydown + (line.arrow - line.laydown) * d / line.dA : null;
+      let svg = '<defs>';
+      windows.forEach(w => { svg += `<clipPath id="spare-clip-${w.id}"><rect x="${left}" y="${w.y0}" width="${width}" height="${((w.to - w.from) * k).toFixed(1)}"/></clipPath>`; });
+      svg += '</defs>';
+
+      windows.forEach(w => {
+        const h = (w.to - w.from) * k;
+        svg += `<rect x="${left}" y="${w.y0}" width="${width}" height="${h.toFixed(1)}" fill="#c9a26b" fill-opacity="0.22" stroke="#475569"/>`;
+        if (line) {
+          const pts = [w.from, w.to].map(d => `${xOf(at(d)).toFixed(1)},${w.yOf(d).toFixed(1)}`).join(' ');
+          const clip = `clip-path="url(#spare-clip-${w.id})"`;
+          // The ball's full width along the line, then its centre line.
+          svg += `<polyline points="${pts}" fill="none" stroke="var(--accent-color)" stroke-opacity="0.25" stroke-width="${(2 * BALL_R_IN * k).toFixed(1)}" ${clip}/>`;
+          svg += `<polyline points="${pts}" fill="none" stroke="var(--accent-color)" stroke-width="1.5" ${clip}/>`;
+        }
       });
 
-      if (line) {
-        const at = d => line.laydown + (line.arrow - line.laydown) * d / line.dA;
-        // Stop the line where it would leave the lane.
-        let dEnd = deckEnd;
-        const slope = (line.arrow - line.laydown) / line.dA;
-        if (slope) {
-          const edge = slope > 0 ? 39.5 : 0.5;
-          const dEdge = (edge - line.laydown) / slope;
-          if (dEdge > 0 && dEdge < dEnd) dEnd = dEdge;
-        }
-        const pts = [0, Math.min(deckStart, dEnd), dEnd].map(d => `${xOf(at(d)).toFixed(1)},${yOf(d).toFixed(1)}`).join(' ');
-        if (dEnd > deckStart) {
-          // The ball's full width through the deck, to show which pins it touches.
-          const deckPts = [deckStart, dEnd].map(d => `${xOf(at(d)).toFixed(1)},${yOf(d).toFixed(1)}`).join(' ');
-          svg += `<polyline points="${deckPts}" fill="none" stroke="var(--accent-color)" stroke-opacity="0.22" stroke-width="${(2 * BALL_R_IN * k).toFixed(1)}" clip-path="url(#spare-clip)"/>`;
-        }
-        svg += `<polyline points="${pts}" fill="none" stroke="var(--accent-color)" stroke-width="2" stroke-linejoin="round"/>`;
-      }
+      // Break between the windows.
+      const zig = y => { let d = `M${left - 3},${y}`; for (let i = 0, x = left - 3; x < left + width + 3; i++) { x += 6; d += ` L${x.toFixed(1)},${y + (i % 2 ? 0 : 3)}`; } return d; };
+      svg += `<path d="${zig(top + deckH + 3)}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+      svg += `<path d="${zig(appTop - 6)}" fill="none" stroke="#94a3b8" stroke-width="1"/>`;
+      svg += `<text x="${left + width / 2}" y="${(top + deckH + gap / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="7" fill="#94a3b8">~42 ft not shown</text>`;
 
+      const deck = windows[0], app = windows[1];
       PINS.forEach(p => {
         const up = sparePins.includes(p.id);
-        const cx = xOf(pinBoard(p)), cy = yOf(pinDistIn(p)), r = PIN_R_IN * k;
-        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${up ? '#fff' : 'none'}" stroke="${up ? '#fff' : '#64748b'}" stroke-width="1"${up ? '' : ' stroke-dasharray="2 2"'}/>`;
-        svg += `<text x="${cx.toFixed(1)}" y="${(cy + 2.6).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="700" fill="${up ? '#0f172a' : '#64748b'}">${p.id}</text>`;
+        const cx = xOf(pinBoard(p)), cy = deck.yOf(pinDistIn(p)), r = PIN_R_IN * k;
+        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${up ? '#fff' : 'none'}" stroke="${up ? '#fff' : '#64748b'}" stroke-width="0.8"${up ? '' : ' stroke-dasharray="1.5 1.5"'}/>`;
       });
 
-      if (line) {
-        svg += `<circle cx="${xOf(line.laydown)}" cy="${foulY}" r="3" fill="var(--accent-color)"/>`;
-        svg += `<rect x="${xOf(line.feet) - 3}" y="${foulY + 4}" width="6" height="14" rx="2" fill="var(--warning-color)"/>`;
+      if (line && line.slide) {
+        // Where the front pin should go.
+        const a = pinById(line.slide.from), b = pinById(line.slide.to);
+        svg += `<line x1="${xOf(pinBoard(a)).toFixed(1)}" y1="${deck.yOf(pinDistIn(a)).toFixed(1)}" x2="${xOf(pinBoard(b)).toFixed(1)}" y2="${deck.yOf(pinDistIn(b)).toFixed(1)}" stroke="var(--warning-color)" stroke-width="1.2" stroke-dasharray="2.5 2"/>`;
       }
-      document.getElementById('spare-lane').innerHTML = svg;
+
+      // Arrows: about 1 board wide and 6" long, tip pointing at the pins.
+      ARROW_BOARDS.forEach(b => {
+        const x = xOf(b), y = app.yOf(arrowDistIn(b)), half = LANE.boardIn * k / 2, len = 6 * k;
+        const on = line && b === line.arrow;
+        svg += `<polygon points="${x.toFixed(1)},${(y - len).toFixed(1)} ${(x - half).toFixed(1)},${y.toFixed(1)} ${(x + half).toFixed(1)},${y.toFixed(1)}" fill="${on ? 'var(--accent-color)' : '#64748b'}"/>`;
+      });
+      svg += `<line x1="${left}" y1="${foulY.toFixed(1)}" x2="${left + width}" y2="${foulY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5"/>`;
+      if (line) {
+        svg += `<circle cx="${xOf(line.laydown).toFixed(1)}" cy="${foulY.toFixed(1)}" r="2.5" fill="var(--accent-color)"/>`;
+        svg += `<rect x="${(xOf(line.feet) - 2.5).toFixed(1)}" y="${(foulY + 4).toFixed(1)}" width="5" height="12" rx="2" fill="var(--warning-color)"/>`;
+      }
+      svgEl.innerHTML = svg;
     }
 
     function renderSpares() {
