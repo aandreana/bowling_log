@@ -340,11 +340,11 @@
         <div class="grid-4">
           <div class="form-group">
             <label>Speed (mph)</label>
-            <input type="number" id="tr-speed" value="16.5" min="10" max="24" step="0.5" oninput="onTrajInput()" />
+            <input type="number" id="tr-speed" value="16" min="10" max="24" step="0.5" oninput="onTrajInput()" />
           </div>
           <div class="form-group">
             <label>Rev Rate (rpm)</label>
-            <input type="number" id="tr-rpm" value="335" min="100" max="650" step="5" oninput="onTrajInput()" />
+            <input type="number" id="tr-rpm" value="360" min="100" max="650" step="5" oninput="onTrajInput()" />
           </div>
           <div class="form-group">
             <label>Axis Rot. (°)</label>
@@ -363,6 +363,7 @@
             <option value="viking">900 Global Viking Conquest</option>
             <option value="zen">900 Global Zen Soul</option>
             <option value="lock">Storm Lock</option>
+            <option value="hysteria">Motiv Evoke Hysteria</option>
             <option value="tzone">Brunswick TZone (spare)</option>
           </select>
           <div class="ball-spec" id="tr-ball-spec"></div>
@@ -556,8 +557,8 @@
       </div>
       <div id="plan-gameplan">
       <div class="plan-profile">
-        <div><span>Speed</span><b>16.5 mph</b></div>
-        <div><span>Revs</span><b>335 rpm</b></div>
+        <div><span>Speed</span><b>16 mph</b></div>
+        <div><span>Revs</span><b>360 rpm</b></div>
         <div><span>Rotation</span><b>45°</b></div>
         <div><span>Tilt</span><b>10°</b></div>
       </div>
@@ -645,7 +646,7 @@
             <li><b>String pinsetters:</b> pins deflect less, so good hits leave more corner pins. A strong roll and solid entry angle matter more, and so does your spare shooting.</li>
           </ul>
           <button class="btn btn-secondary btn-sm" onclick="showCenterStart('planet', 'viking')">Show on Lane</button>
-          <p class="plan-note" style="margin-top: 10px;">Model lines use eyes on board 15 and your current release on the Trajectory tab. The pattern sheet's suggested lines: slide 18–20 → arrow 10 at Classic fits your measured release (about 19–20 reaches the pocket in the model); slide 14–16 → board 12 at Planet still hooks too much for you.</p>
+          <p class="plan-note" style="margin-top: 10px;">Model lines use eyes on board 15 and your current release on the Trajectory tab. The pattern sheet's suggested lines: slide 18–20 → arrow 10 at Classic fits your profile (about 19½ reaches the pocket in the model); slide 14–16 → board 12 at Planet hooks too much for you.</p>
         </div>
       </details>
 
@@ -676,7 +677,7 @@
         <div class="body">
           <h4>Game 1: Fresh oil · Viking Conquest</h4>
           <ul>
-            <li>Start at 28 at the foul line, eyes 15. Keep speed at 16.5 mph and the release relaxed.</li>
+            <li>Start at 28 at the foul line, eyes 15. Keep speed at 16 mph and the release relaxed.</li>
             <li>Pocket → stay put. Use the first 2–3 frames to learn the lane, not to chase it.</li>
             <li>As the track dries, the ball starts hooking earlier and hitting high. Move <b>left</b>, usually 2-and-1, to stay ahead of it.</li>
           </ul>
@@ -704,6 +705,7 @@
               <tr><td><b>900 Global Viking Conquest</b><br><span class="muted">Solid · 2000 Abralon · RG 2.51 / 0.052</span><br><span class="muted">Layout (measured 3 Nov): pin ~1¾" above the fingers, just right of the grip centre; globe logo ~2¾" right of the grip, level with the bottom of the fingers. Est. ~5" pin to PAP (PAP not marked).<br>Track (5 Nov): ~1" outside the fingers on the logo side, passing by the thumb, ~2" of flare. Fits a semi-roller with the PAP ~5½" from the grip.</span></td><td>Benchmark</td><td>Fresh oil. Reads early, smooth and predictable.</td></tr>
               <tr><td><b>900 Global Zen Soul</b><br><span class="muted">Hybrid · 4000 Abralon · RG 2.49 / 0.051</span></td><td>Transition</td><td>Fronts burned. Cleaner through the heads, quicker off the dry.</td></tr>
               <tr><td><b>Storm Lock</b><br><span class="muted">GI-15 Hybrid · RAD-X core · 3000 Abralon · RG 2.48 / 0.054 · MB 0.018</span><br><span class="muted">Resurfaced Dec 2026: 1500 → 3000, back to factory finish. Use Surface: Factory.</span></td><td>Heavy oil</td><td>Long or heavy patterns, or carrydown when the Viking skids.</td></tr>
+              <tr><td><b>Motiv Evoke Hysteria</b><br><span class="muted">Propulsion MXV Pearl · Overload asymmetric core · 4000 LSS · RG 2.48 / 0.050 · MB 0.015 · 15 lb</span><br><span class="muted">Added Dec 2026, factory finish. Ball motion is estimated from specs until you log games with it.</span></td><td>Length + backend</td><td>Heads dry or the Viking reads too early, but the back end still has friction. Not for carrydown: it skids even longer.</td></tr>
               <tr><td><b>Brunswick TZone</b><br><span class="muted">Polyester · high gloss</span></td><td>Spares</td><td>Single pins and corner pins. Goes straight.</td></tr>
             </tbody>
           </table>
@@ -796,19 +798,19 @@
             <table>
               <thead><tr><th>When</th><th>Line</th><th>Arrow</th><th></th></tr></thead>
               <tbody>
-                <tr><td><b>Fresh</b>, start here</td><td>20</td><td>10</td><td><button class="btn btn-secondary btn-sm" onclick="showTechLine('fresh', 20, 10)">Lane</button></td></tr>
+                <tr><td><b>Fresh</b>, start here</td><td>19½</td><td>10</td><td><button class="btn btn-secondary btn-sm" onclick="showTechLine('fresh', 19.5, 10)">Lane</button></td></tr>
                 <tr><td><b>Starting to go high</b></td><td>22</td><td>11½</td><td><button class="btn btn-secondary btn-sm" onclick="showTechLine('transition', 22, 11.5)">Lane</button></td></tr>
-                <tr><td><b>Breaking down</b>, hooking early</td><td>27</td><td>15</td><td><button class="btn btn-secondary btn-sm" onclick="showTechLine('breakdown', 27, 15)">Lane</button></td></tr>
+                <tr><td><b>Breaking down</b>, hooking early</td><td>27½</td><td>15</td><td><button class="btn btn-secondary btn-sm" onclick="showTechLine('breakdown', 27.5, 15)">Lane</button></td></tr>
               </tbody>
             </table>
-            <p class="plan-note">Your logs so far: 20–22 → 10–15 struck 24 times in 63 (about 40%); deep inside lines (34–39 → 19–22) struck 3 times in 18 and mostly went light. Keep the deep inside line for when the outside line keeps going high after these moves.</p>
+            <p class="plan-note">Fresh start (17 December): these lines come from the lane model with your 16 mph / 360 rpm profile only. Games you log from now on will start steering the app's line suggestions; earlier games stay in History and Analytics but no longer count.</p>
             <ul>
               <li><b>Line</b> is the board at the foul line, the same as in your log. Your left foot goes about 6 boards left of it (the Trajectory tab shows the exact board).</li>
               <li>A ½ means aim between two boards. On this pattern half a board at the arrows is the difference between light and the pocket.</li>
               <li>Between these lines, make 2-and-1 moves: follow the miss, and use <b>Next-Shot Tip</b> on the Log tab when it's stubborn.</li>
               <li>When you move left, move your <b>target</b> left too. Moving only your feet a long way with the same target sends the ball across the lane.</li>
             </ul>
-            <p class="plan-note">Lines are checked with the trajectory model (calibrated on your 2, 3 and 5 November Classic sessions and your measured speed and revs) and your logged results. Treat them as starting points.</p>
+            <p class="plan-note">Lines come from the trajectory model with your 16 mph / 360 rpm profile and the pattern specs, with nothing fitted to earlier logs. Treat them as starting points.</p>
           </div>
         </details>
 
@@ -959,8 +961,9 @@
     const DATA_VERSION = 2;
     const GAME_COUNT = 5;
     // Your release; recorded with each new session so exports show what you were throwing.
-    // Speed and revs measured from 120 fps video on 2026-11-05; rotation and tilt are still estimates.
-    const MY_PROFILE = { speed: 16.5, rpm: 335, rotation: 45, tilt: 10 };
+    // Updated 2026-12-17 to 16 mph and 360 rpm (the average of the latest rev estimates);
+    // rotation and tilt are still estimates.
+    const MY_PROFILE = { speed: 16, rpm: 360, rotation: 45, tilt: 10 };
     // Starting Line / Arrow boards for the first shot of a session (later shots copy the previous one).
     const DEFAULT_LINE = { laydown: 20, arrow: 10 };
     // First-ball result at the pins ('miss' only appears on frames logged before results had a direction).
@@ -1511,9 +1514,9 @@
       MU_DRY: 0.15,
       DT: 0.001,
       // Scales side rotation to make up for hook the simple sphere model leaves out (core
-      // dynamics / flare). 1 = no change; with the measured 16.5 mph / 335 rpm release, the
-      // 2, 3 and 5 November Classic shots fit best at 1.05.
-      HOOK: 1.05
+      // dynamics / flare). 1 = no change. Reset 2026-12-17: predictions start from scratch on the
+      // 16 mph / 360 rpm profile, with nothing fitted to earlier logs.
+      HOOK: 1
     };
     // Factory specs (15 lb). oil / dry scale lane friction for the coverstock and finish:
     // solid and sanded covers grip the oil sooner, polyester barely grips at all.
@@ -1522,6 +1525,9 @@
       zen: { name: '900 Global Zen Soul', rg: 2.49, diff: 0.051, mb: 0, cover: 'S77 Response Hybrid Reactive', finish: '4000 Abralon', oil: 1.0, dry: 1.0 },
       // Resurfaced Dec 2026 (1500 → 3000 Abralon), back to Storm's factory finish.
       lock: { name: 'Storm Lock', rg: 2.48, diff: 0.054, mb: 0.018, cover: 'GI-15 Hybrid Reactive', finish: '3000 Abralon (resurfaced Dec 2026)', oil: 1.15, dry: 1.05 },
+      // Added Dec 2026, kept at factory finish. Pearl and polished: clean through the front, strong
+      // off the dry. oil / dry are estimates until there are logged shots with it.
+      hysteria: { name: 'Motiv Evoke Hysteria', rg: 2.48, diff: 0.050, mb: 0.015, cover: 'Propulsion MXV Pearl', finish: '4000 LSS', oil: 0.95, dry: 1.25 },
       tzone: { name: 'Brunswick TZone', rg: 2.70, diff: 0.019, mb: 0, cover: 'Polyester', finish: 'High gloss', oil: 0.6, dry: 0.45 }
     };
     // Relative to the factory finish.
@@ -1532,21 +1538,16 @@
     const CENTERS = {
       classic: {
         name: 'Classic Bowl', lanes: 'Brunswick', pattern: 'Brunswick Recreational (THS)',
-        oilFt: 40, volumeMl: 24.5, ratio: 11, oilEdge: 9, dryEdge: 6, laneOil: 0.85, laneDry: 1.0,
-        shape: 'Heavy center block, sharp drop-off from board 8 out',
-        // Calibrated against 91 Viking Conquest shots logged 2026-11-02, -03 and -05 with the
-        // measured release: a slick middle and a nearly dry outside, so misses right still come
-        // back, 20 → 10 is the fresh strike line, and deep inside lines (35 → 21) run light.
-        outsideCal: 1.6
+        oilFt: 40, volumeMl: 24.5, ratio: 11, oilEdge: 9, dryEdge: 6, laneOil: 0.9, laneDry: 1.0,
+        // Pattern specs only (reset 2026-12-17); not fitted to logged shots.
+        shape: 'Heavy center block, sharp drop-off from board 8 out'
       },
-      // The public (non-league) lanes at Classic: heavier through the middle and less dry outside.
-      // Rough fit to the 2 games logged 2026-11-09 (25 → 15 went light, 15 → 10 and 8 → 5 struck);
-      // logged shots at this center steer the line more than this profile until there are more of them.
+      // The public (non-league) lanes at Classic. The pattern isn't published, so until new games
+      // are logged here it uses the league pattern's specs (reset 2026-12-17).
       classicPublic: {
         name: 'Classic Bowl (public lanes)', lanes: 'Brunswick', pattern: 'Public house shot (not measured)',
-        oilFt: 44, volumeMl: 24.5, ratio: 11, oilEdge: 6, dryEdge: 2, laneOil: 0.85, laneDry: 1.0,
-        shape: 'Heavy middle; play well right (about 8 → 5) once it carries down',
-        outsideCal: 0.7
+        oilFt: 40, volumeMl: 24.5, ratio: 11, oilEdge: 9, dryEdge: 6, laneOil: 0.9, laneDry: 1.0,
+        shape: 'Not measured; assumed like the league house shot'
       },
       planet: {
         name: 'Planet Bowl', lanes: 'AMF / QubicaAMF', pattern: 'AMF Standard League (THS)',
@@ -1572,7 +1573,7 @@
       breakdown: {
         name: 'Breakdown', track: 0.7, heads: 0.15, carryFt: 2, residue: 0.1,
         see: 'The track is clearly dry through the mid-lane. The ball hooks early, hits high, and can roll out before the pins.',
-        options: ['Move left with a 2-and-1 to open your angle into fresher oil.', 'Switch to a cleaner ball (Zen Soul) so it saves energy for the back end.', 'More speed or a polished surface also delays the hook.']
+        options: ['Move left with a 2-and-1 to open your angle into fresher oil.', 'Switch to a cleaner ball (Zen Soul, or the Evoke Hysteria for more back end) so it saves energy for the pins.', 'More speed or a polished surface also delays the hook.']
       },
       carrydown: {
         name: 'Carrydown', track: 0, heads: 0, carryFt: 6, residue: 0.8,
@@ -1582,7 +1583,7 @@
       burnout: {
         name: 'Burnout', track: 0.95, heads: 0.6, carryFt: 3, residue: 0.2,
         see: 'The heads and track are fried after heavy play. The ball grabs almost immediately and has nothing left at the pins.',
-        options: ['Move well left (several boards, 2-and-1) to get into the oil that is left.', 'Use your cleanest ball, polished if you can (Zen Soul).', 'Speed up and keep your hand more behind the ball (less rotation).']
+        options: ['Move well left (several boards, 2-and-1) to get into the oil that is left.', 'Use your cleanest ball (Evoke Hysteria, then Zen Soul).', 'Speed up and keep your hand more behind the ball (less rotation).']
       }
     };
     const TRAJ_INPUTS = ['tr-laydown', 'tr-arrow', 'tr-offset', 'tr-speed', 'tr-rpm', 'tr-rot', 'tr-tilt', 'tr-ball', 'tr-center', 'tr-status', 'tr-pattern', 'tr-oil', 'tr-surface'];
@@ -1897,7 +1898,7 @@
     // Scores a line (0-1) on what makes strikes: hitting the pocket, entry angle, forgiveness
     // when you miss your target by a board, the ball finishing its hook near the pins without
     // rolling out early, and an exit (breakpoint) board near the pattern's target.
-    const STRIKE_BALLS = ['viking', 'zen', 'lock'];
+    const STRIKE_BALLS = ['viking', 'zen', 'lock', 'hysteria'];
     const STRIKE_WEIGHTS = { pocket: 0.3, entry: 0.2, room: 0.25, phase: 0.1, breakpoint: 0.15 };
     const bell = (v, mid, sd) => Math.exp(-0.5 * ((v - mid) / sd) ** 2);
 
@@ -1929,13 +1930,15 @@
     // Logged first balls (saved sessions) with a line and arrow, cached until the history changes.
     let loggedShotsRaw = null;
     let loggedShots = [];
+    // Predictions restarted on the 16 mph / 360 rpm profile: only games from this date on count.
+    const LOGGED_SINCE = '2026-12-17';
     function getLoggedShots() {
       let raw = null;
       try { raw = localStorage.getItem('bowling_history'); } catch (e) {}
       if (raw === loggedShotsRaw) return loggedShots;
       loggedShotsRaw = raw;
       loggedShots = [];
-      getHistory().forEach(s => Object.values(s.games).forEach(g => Object.values(g.frames).forEach(fr => {
+      getHistory().filter(s => s.date >= LOGGED_SINCE).forEach(s => Object.values(s.games).forEach(g => Object.values(g.frames).forEach(fr => {
         const laydown = parseFloat(fr.laydown), arrow = parseFloat(fr.arrow);
         if (!fr.b1 || !Number.isFinite(laydown) || !Number.isFinite(arrow)) return;
         loggedShots.push({ centerId: s.centerId, ball: g.ball, status: g.status, laydown, arrow, strike: fr.b1 === 'X' });
@@ -2106,7 +2109,7 @@
         el.value = saved[id];
       });
       // Inputs saved under an earlier My Profile move to the measured one.
-      const OLD_PROFILES = [['16', '400'], ['16.5', '410']];
+      const OLD_PROFILES = [['16', '400'], ['16.5', '410'], ['16.5', '335']];
       if (OLD_PROFILES.some(([speed, rpm]) => saved['tr-speed'] === speed && saved['tr-rpm'] === rpm)) {
         document.getElementById('tr-speed').value = MY_PROFILE.speed;
         document.getElementById('tr-rpm').value = MY_PROFILE.rpm;
@@ -2563,7 +2566,7 @@
     // Rule-based tips from tonight's logged shots: which way the ball has been missing,
     // how far you've already moved, and which line has worked best.
     const HIT_SIDE = { brooklyn: 2, high: 1, pocket: 0, light: -1, waylight: -2 };
-    const BALL_STRENGTH = ['zen', 'viking', 'lock'];  // cleanest -> strongest
+    const BALL_STRENGTH = ['hysteria', 'zen', 'viking', 'lock'];  // cleanest through the front -> earliest read
     let coachLine = null;
 
     // Where the first ball hit: the logged Hit?, or a best guess from the pins left.
