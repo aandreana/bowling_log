@@ -198,6 +198,21 @@
     .plan-profile div { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 4px; text-align: center; }
     .plan-profile span { display: block; font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
     .plan-profile b { font-size: 0.85rem; color: var(--accent-color); }
+    .spare-finder { display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: start; }
+    .spare-rack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .spare-rack div { display: flex; justify-content: center; gap: 6px; }
+    .spare-pin { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.8rem; cursor: pointer; padding: 0; }
+    .spare-pin.up { background: #fff; border-color: #fff; color: #0f172a; }
+    .spare-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .spare-out div { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 4px; text-align: center; }
+    .spare-out span { display: block; font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
+    .spare-out b { font-size: 1.15rem; color: var(--accent-color); }
+    .spare-note { font-size: 0.75rem; line-height: 1.45; margin-bottom: 8px; }
+    .spare-adjust { display: flex; gap: 6px; align-items: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; flex-wrap: wrap; }
+    .spare-adjust .btn { min-width: 36px; }
+    .spare-lane { width: 120px; height: auto; display: block; }
+    .spare-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 380px) { .spare-finder { grid-template-columns: 1fr 96px; } .spare-lane { width: 96px; } }
   </style>
 </head>
 <body>
@@ -526,6 +541,7 @@
       <div class="plan-switch">
         <button type="button" data-plan="gameplan" class="active" onclick="setPlanView('gameplan')">Game Plan</button>
         <button type="button" data-plan="technique" onclick="setPlanView('technique')">Technique</button>
+        <button type="button" data-plan="spares" onclick="setPlanView('spares')">Spares</button>
       </div>
       <div id="plan-gameplan">
       <div class="plan-profile">
@@ -686,17 +702,8 @@
       <details>
         <summary>Spare System (TZone)</summary>
         <div class="body">
-          <p><b>Eyes always on the center arrow (board 20). Only your mark at the foul line moves.</b> Flat hand, no rotation, walk straight to your target.</p>
-          <table>
-            <thead><tr><th>Pin</th><th>Foul Line</th><th>Eyes</th></tr></thead>
-            <tbody id="plan-spares"></tbody>
-          </table>
-          <ul>
-            <li><b>Multi-pin leaves:</b> line up for the pin closest to you, e.g. 3-6-10 → shoot the 3-pin line nudged half a board toward the 6, or switch to your strike ball for big clusters.</li>
-            <li><b>Corner pins (7, 10):</b> trust the cross-lane angle. Most misses come from drifting or turning the hand, not the line.</li>
-            <li>Splits: take the sure pin unless the pins are side by side.</li>
-          </ul>
-          <p class="plan-note">Straight lines from the foul-line board through board 20 at the arrows to each pin.</p>
+          <p>Straight with the TZone, standard grip, flat wrist. Right-side pins and the 1/5: eyes on <b>arrow 20</b>. Left-side pins: eyes on <b>arrow 15</b>. Your feet and foul-line mark move; the arrow stays put.</p>
+          <button class="btn btn-secondary btn-sm" onclick="setPlanView('spares')">Open Spare Finder</button>
         </div>
       </details>
       </div>
@@ -795,6 +802,95 @@
         </details>
 
         <p class="plan-note" style="margin: 4px 2px 12px;">If wrist pain or numbness keeps coming back, ease off and have it checked; a coach or pro shop can also adjust your grip or fit a wrist support.</p>
+      </div>
+
+      <div id="plan-spares-view" hidden>
+        <div class="card">
+          <div class="card-title">Spare Finder <span class="muted" style="font-size: 0.7rem; font-weight: 400;">TZone · straight</span></div>
+          <div class="spare-finder">
+            <div>
+              <div class="spare-rack" id="spare-rack"></div>
+              <p class="muted" style="text-align: center; margin-bottom: 8px;">Tap the pins left standing.</p>
+              <div class="spare-out">
+                <div><span>Left foot</span><b id="spare-feet">–</b></div>
+                <div><span>Laydown</span><b id="spare-laydown">–</b></div>
+                <div><span>Arrow</span><b id="spare-arrow">–</b></div>
+              </div>
+              <p class="spare-note" id="spare-note"></p>
+              <div class="spare-adjust" id="spare-adjust-row" hidden>
+                <span>Feet adjust</span>
+                <button class="btn btn-secondary btn-sm" onclick="adjustSpare(-1)" aria-label="Move feet 1 board right">−1</button>
+                <b id="spare-adjust">0</b>
+                <button class="btn btn-secondary btn-sm" onclick="adjustSpare(1)" aria-label="Move feet 1 board left">+1</button>
+                <span style="flex-basis: 100%;">+ moves your feet left, − right. Saved for this leave.</span>
+              </div>
+            </div>
+            <svg class="spare-lane" id="spare-lane" viewBox="0 0 140 345" role="img" aria-label="Spare line on the lane"></svg>
+          </div>
+          <div class="spare-settings">
+            <div class="form-group">
+              <label>Foot-to-ball offset (boards)</label>
+              <input type="number" id="spare-offset" value="6" min="0" max="15" step="0.5" oninput="renderSpares()" />
+            </div>
+            <div class="form-group">
+              <label>Target arrow</label>
+              <select id="spare-arrow-mode" onchange="renderSpares()">
+                <option value="auto">Auto (20 right, 15 left)</option>
+                <option value="20">Always arrow 20 (4th)</option>
+                <option value="15">Always arrow 15 (3rd)</option>
+              </select>
+            </div>
+          </div>
+          <p class="plan-note">Boards are counted from the right gutter. Left foot = inside of your slide foot at the foul line. The ball lays down that many boards to the right (your offset), then goes straight through the arrow to the pin.</p>
+        </div>
+
+        <details open>
+          <summary>Reference Table (Starting Anchors)</summary>
+          <div class="body">
+            <table>
+              <thead><tr><th>Spare</th><th>Left foot</th><th>Laydown</th><th>Arrow</th></tr></thead>
+              <tbody id="spare-table"></tbody>
+            </table>
+            <p class="plan-note">Straight lines through the arrow to the centre of each pin, with your offset and any saved adjustments. You can miss the arrow by about 1½ boards either way and still hit a single pin.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Straight Spare Checklist</summary>
+          <div class="body">
+            <h4>Pre-shot setup</h4>
+            <div class="checklist" id="spare-checklist">
+              <label><input type="checkbox" /> <span><b>Equipment and grip:</b> TZone, standard grip, full thumb in, relaxed flat wrist, fingers straight up the back. No forced hook.</span></label>
+              <label><input type="checkbox" /> <span><b>Offset:</b> the ball lays down about 6 boards right of the inside of your left foot.</span></label>
+              <label><input type="checkbox" /> <span><b>Feet:</b> inside of the left foot on the board from the Spare Finder.</span></label>
+              <label><input type="checkbox" /> <span><b>Shoulders and hips:</b> square to the line (laydown → arrow → pin), not to the gutter, especially on the 7 and 10.</span></label>
+            </div>
+            <h4>Approach and release</h4>
+            <div class="checklist">
+              <label><input type="checkbox" /> <span><b>Walk the line:</b> walk toward the arrow, not straight down the boards. Same timing as your spare swing every time.</span></label>
+              <label><input type="checkbox" /> <span><b>Eyes on the arrow:</b> arrow 20 for right-side pins and the 1/5, arrow 15 for left-side pins. Look up only after the ball crosses it.</span></label>
+              <label><input type="checkbox" /> <span><b>Roll it end over end:</b> hand behind the ball, straight follow-through at the pin.</span></label>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="document.querySelectorAll('#plan-spares-view .checklist input').forEach(c => { c.checked = false; })">Reset</button>
+            <h4>After the shot (one change at a time)</h4>
+            <ul>
+              <li><b>Missed the arrow?</b> Don't move. Fix timing, swing path or where your eyes were.</li>
+              <li><b>Hit the arrow, missed the pin?</b> Move your feet <b>1 board in the direction of the miss</b> and keep the same arrow. One board at your feet moves the ball about 3 boards at the pins, so 2 boards is usually too much. Save it with the adjustment buttons.</li>
+              <li><b>TZone still hooking (dry or late-night lanes)?</b> Flatten the wrist a little more or add a touch of speed.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>Practice Notes</summary>
+          <div class="body">
+            <div class="form-group">
+              <label>Lane / surface notes</label>
+              <textarea id="spare-notes" rows="4" oninput="saveSpareNotes()" placeholder="10-pin final foot spot, 7-pin final foot spot, biggest takeaway..."></textarea>
+            </div>
+            <p class="plan-note">Saved on this device. Adjustments you save in the Spare Finder show up in the reference table.</p>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -1144,7 +1240,11 @@
       fillSessionFields();
       if (startFresh) autoSave();
       loadTrajInputs();
-      try { if (localStorage.getItem('bowling_plan_view') === 'technique') setPlanView('technique'); } catch (e) {}
+      loadSpareSettings();
+      try {
+        const planView = localStorage.getItem('bowling_plan_view');
+        if (planView === 'technique' || planView === 'spares') setPlanView(planView);
+      } catch (e) {}
       // A session that hasn't started yet records the profile and ball surface it's bowled with.
       if (!sessionData.profile && !sessionHasBalls(sessionData)) {
         sessionData.profile = { ...MY_PROFILE, surface: document.getElementById('tr-surface').value };
@@ -2740,15 +2840,6 @@
       renderCenterLines();
       document.getElementById('plan-statuses').innerHTML = Object.values(LANE_STATUS).map(st =>
         `<h4>${st.name}</h4><p>${st.see}</p><ul>${st.options.map(o => `<li>${o}</li>`).join('')}</ul>`).join('');
-      const eyes = 20, eyesDist = arrowDistIn(eyes);
-      const groups = [[7], [4], [2, 8], [1, 5], [3, 9], [6], [10]];
-      document.getElementById('plan-spares').innerHTML = groups.map(group => {
-        const pin = PINS.find(p => p.id === group[0]);
-        const pinBoard = 0.5 + (LANE.widthIn / 2 - pin.dx) / LANE.boardIn;
-        const pinY = LANE.headPinIn + pin.row * ROW_IN;
-        const laydown = Math.round((eyes - pinBoard * eyesDist / pinY) / (1 - eyesDist / pinY) * 2) / 2;
-        return `<tr><td><b>${group.join(' / ')}</b></td><td>${laydown}</td><td>${eyes}</td></tr>`;
-      }).join('');
     }
 
     const CENTER_EYES = 15;
@@ -2779,8 +2870,190 @@
       document.querySelectorAll('.plan-switch button').forEach(b => b.classList.toggle('active', b.dataset.plan === view));
       document.getElementById('plan-gameplan').hidden = view !== 'gameplan';
       document.getElementById('plan-technique').hidden = view !== 'technique';
+      document.getElementById('plan-spares-view').hidden = view !== 'spares';
       try { localStorage.setItem('bowling_plan_view', view); } catch (e) {}
+      if (view === 'spares') renderSpares();
     };
+
+    // ---------- Spare finder (TZone, straight) ----------
+    // A straight ball travels on one line from the laydown board through the target arrow to the pin.
+    const SPARE_HIT_BOARDS = (BALL_R_IN + PIN_R_IN) / LANE.boardIn;   // ball still touches the pin this far off centre
+    let sparePins = [10];
+    let spareAdjust = {};
+
+    const spareFmt = b => { const r = Math.round(b * 2) / 2; return Number.isInteger(r) ? String(r) : `${Math.floor(r)}½`; };
+    const pinBoard = pin => 0.5 + (LANE.widthIn / 2 - pin.dx) / LANE.boardIn;
+    const pinDistIn = pin => LANE.headPinIn + pin.row * ROW_IN;
+    const pinById = id => PINS.find(p => p.id === id);
+
+    // Pins whose centres are 12" apart are touching neighbours in the rack.
+    function pinGroups(ids) {
+      const left = [...ids], groups = [];
+      while (left.length) {
+        const group = [left.shift()];
+        for (let i = 0; i < group.length; i++) {
+          const a = pinById(group[i]);
+          for (let j = left.length - 1; j >= 0; j--) {
+            const b = pinById(left[j]);
+            if (Math.hypot(a.dx - b.dx, (a.row - b.row) * ROW_IN) < 12.5) group.push(...left.splice(j, 1));
+          }
+        }
+        groups.push(group.sort((x, y) => x - y));
+      }
+      return groups;
+    }
+
+    // Where the centre of the ball should arrive (board, distance) for the pins left standing.
+    function spareTarget(ids) {
+      const groups = pinGroups(ids);
+      const boards = ids.map(id => pinBoard(pinById(id)));
+      const spread = Math.max(...boards) - Math.min(...boards);
+      let aimIds = ids, note = '';
+      if (groups.length > 1) {
+        if (spread <= 12) {
+          note = 'Baby split: the ball has to fit between and take both pins. Hit the line exactly.';
+          const front = Math.min(...ids.map(id => pinById(id).row));
+          return { board: (Math.max(...boards) + Math.min(...boards)) / 2, dist: LANE.headPinIn + front * ROW_IN, aimIds, note, single: false };
+        }
+        // Wide split: take the side with more pins (ties: the pin nearer the front, then nearer the middle).
+        const score = g => g.length * 100 - Math.min(...g.map(id => pinById(id).row)) * 10 - Math.min(...g.map(id => Math.abs(pinById(id).dx))) / 6;
+        aimIds = groups.sort((a, b) => score(b) - score(a))[0];
+        note = `Wide split: make the sure ${aimIds.length > 1 ? 'pins' : 'pin'} (${aimIds.join('-')}) rather than chase both. Tap a pin off to aim at the other side.`;
+      }
+      const pins = aimIds.map(pinById);
+      const frontRow = Math.min(...pins.map(p => p.row));
+      const front = pins.filter(p => p.row === frontRow);
+      const frontBoard = front.reduce((sum, p) => sum + pinBoard(p), 0) / front.length;
+      const rest = pins.filter(p => p.row !== frontRow);
+      let board = frontBoard;
+      if (front.length === 1 && rest.length) {
+        // Hit the front pin on the side the other pins are on, at most 3 boards off centre.
+        const restBoard = rest.reduce((sum, p) => sum + pinBoard(p), 0) / rest.length;
+        const shift = Math.max(-3, Math.min(3, restBoard - frontBoard));
+        board += shift;
+        if (!note) note = Math.abs(shift) < 0.5
+          ? `Hit the ${front[0].id}-pin full.`
+          : `Hit the ${front[0].id}-pin on the side toward the ${rest.map(p => p.id).join('-')}.`;
+      } else if (front.length > 1 && !note) {
+        note = 'Split the front pins: the ball goes between and takes both.';
+      }
+      return { board, dist: LANE.headPinIn + frontRow * ROW_IN, aimIds, note, single: aimIds.length === 1 };
+    }
+
+    function spareLine(ids) {
+      const target = spareTarget(ids);
+      const mode = document.getElementById('spare-arrow-mode').value;
+      const arrow = mode === 'auto' ? (target.board > 21.5 ? 15 : 20) : Number(mode);
+      const dA = arrowDistIn(arrow), D = target.dist;
+      const laydown = (arrow * D - target.board * dA) / (D - dA);
+      const key = target.aimIds.slice().sort((a, b) => a - b).join('-');
+      const adjust = spareAdjust[key] || 0;
+      const offset = readNum('spare-offset', 6);
+      // Moving the feet with the same arrow pivots the line: the laydown moves with the feet.
+      return { ...target, key, arrow, dA, adjust, laydown: laydown + adjust, feet: laydown + adjust + offset,
+               arrowWindow: SPARE_HIT_BOARDS * dA / D };
+    }
+
+    const ARROW_NAMES = { 15: '3rd', 20: '4th' };
+
+    window.toggleSparePin = function(id) {
+      sparePins = sparePins.includes(id) ? sparePins.filter(p => p !== id) : [...sparePins, id];
+      renderSpares();
+    };
+
+    window.adjustSpare = function(delta) {
+      if (!sparePins.length) return;
+      const line = spareLine(sparePins);
+      const v = (spareAdjust[line.key] || 0) + delta;
+      if (v) spareAdjust[line.key] = v; else delete spareAdjust[line.key];
+      saveSpareSettings();
+      renderSpares();
+    };
+
+    function saveSpareSettings() {
+      try {
+        localStorage.setItem('bowling_spares', JSON.stringify({
+          offset: document.getElementById('spare-offset').value,
+          arrowMode: document.getElementById('spare-arrow-mode').value,
+          adjust: spareAdjust
+        }));
+      } catch (e) {}
+    }
+
+    function loadSpareSettings() {
+      const saved = readJSON('bowling_spares', null);
+      if (saved) {
+        if (saved.offset !== undefined && saved.offset !== '') document.getElementById('spare-offset').value = saved.offset;
+        if (['auto', '15', '20'].includes(saved.arrowMode)) document.getElementById('spare-arrow-mode').value = saved.arrowMode;
+        spareAdjust = saved.adjust && typeof saved.adjust === 'object' ? saved.adjust : {};
+      }
+      try { document.getElementById('spare-notes').value = localStorage.getItem('bowling_spare_notes') || ''; } catch (e) {}
+    }
+
+    window.saveSpareNotes = function() {
+      try { localStorage.setItem('bowling_spare_notes', document.getElementById('spare-notes').value); } catch (e) {}
+    };
+
+    function drawSpareLane(line) {
+      const xOf = b => 10 + (39.5 - b) * 120 / 39;
+      const yOf = d => 318 - d * 300 / (LANE.headPinIn + 3 * ROW_IN + 12);
+      let svg = `<rect x="10" y="10" width="120" height="308" fill="#c9a26b" opacity="0.22" stroke="#475569"/>`;
+      svg += `<line x1="10" y1="318" x2="130" y2="318" stroke="#94a3b8" stroke-width="1.5"/>`;
+      ARROW_BOARDS.forEach(b => {
+        const x = xOf(b), y = yOf(arrowDistIn(b));
+        const on = line && b === line.arrow;
+        svg += `<polygon points="${x},${y - 6} ${x - 3},${y + 3} ${x + 3},${y + 3}" fill="${on ? 'var(--accent-color)' : '#64748b'}"/>`;
+      });
+      PINS.forEach(p => {
+        const up = sparePins.includes(p.id);
+        svg += `<circle cx="${xOf(pinBoard(p))}" cy="${yOf(pinDistIn(p))}" r="3.2" fill="${up ? '#fff' : 'none'}" stroke="${up ? '#fff' : '#94a3b8'}" stroke-width="1"/>`;
+      });
+      if (line) {
+        const end = LANE.headPinIn + 3 * ROW_IN + 6;
+        let d = end;
+        const at = y => line.laydown + (line.arrow - line.laydown) * y / line.dA;
+        // Stop the line where it would leave the lane.
+        for (let y = 0; y <= end; y += 6) { const b = at(y); if (b < 0.5 || b > 39.5) { d = y; break; } }
+        svg += `<line x1="${xOf(line.laydown)}" y1="318" x2="${xOf(at(d))}" y2="${yOf(d)}" stroke="var(--accent-color)" stroke-width="2"/>`;
+        svg += `<rect x="${xOf(line.feet) - 3}" y="322" width="6" height="14" rx="2" fill="var(--warning-color)"/>`;
+        svg += `<circle cx="${xOf(line.laydown)}" cy="318" r="3" fill="var(--accent-color)"/>`;
+      }
+      document.getElementById('spare-lane').innerHTML = svg;
+    }
+
+    function renderSpares() {
+      const rack = [[7, 8, 9, 10], [4, 5, 6], [2, 3], [1]];
+      document.getElementById('spare-rack').innerHTML = rack.map(row => `<div>${row.map(id =>
+        `<button type="button" class="spare-pin${sparePins.includes(id) ? ' up' : ''}" onclick="toggleSparePin(${id})" aria-pressed="${sparePins.includes(id)}">${id}</button>`).join('')}</div>`).join('');
+      saveSpareSettings();
+      const set = (id, v) => { document.getElementById(id).textContent = v; };
+      if (!sparePins.length) {
+        ['spare-feet', 'spare-laydown', 'spare-arrow'].forEach(id => set(id, '–'));
+        set('spare-note', 'Pick at least one pin.');
+        document.getElementById('spare-adjust-row').hidden = true;
+        drawSpareLane(null);
+      } else {
+        const line = spareLine(sparePins);
+        set('spare-feet', spareFmt(line.feet));
+        set('spare-laydown', spareFmt(line.laydown));
+        document.getElementById('spare-arrow').innerHTML = `${line.arrow}<span>${ARROW_NAMES[line.arrow]} arrow</span>`;
+        const tips = [];
+        if (line.note) tips.push(line.note);
+        if (line.single) tips.push(`Room for error: about ${spareFmt(line.arrowWindow)} boards either side of the arrow.`);
+        if (line.feet > 39.5) tips.push('Your feet would be off the lane: use arrow 15 or a smaller angle.');
+        if (line.adjust) tips.push(`Includes your saved adjustment of ${line.adjust > 0 ? '+' : ''}${line.adjust} board${Math.abs(line.adjust) === 1 ? '' : 's'}.`);
+        set('spare-note', tips.join(' '));
+        document.getElementById('spare-adjust-row').hidden = false;
+        set('spare-adjust', `${line.adjust > 0 ? '+' : ''}${line.adjust}`);
+        drawSpareLane(line);
+      }
+      const rows = [[1, 5], [3, 9], [6], [10], [2, 8], [4], [7]];
+      document.getElementById('spare-table').innerHTML = rows.map(ids => {
+        const line = spareLine([ids[0]]);
+        return `<tr><td><b>${ids.join(' / ')}</b></td><td>${spareFmt(line.feet)}</td><td>${spareFmt(line.laydown)}</td><td>${line.arrow} (${ARROW_NAMES[line.arrow]})</td></tr>`;
+      }).join('');
+    }
+    window.renderSpares = renderSpares;
 
     // Technique guide lines are for Classic Bowl with the Viking Conquest.
     window.showTechLine = function(status, laydown, arrow) {
