@@ -147,6 +147,7 @@
     .opt-panel .muted { color: var(--text-muted); margin-top: 8px; }
     .opt-ball { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--border-color); }
     .opt-ball:last-child { border-bottom: none; }
+    .traj-feet { padding: 7px; font-size: 0.85rem; font-weight: 700; color: var(--warning-color); border: 1px dashed var(--border-color); border-radius: 4px; }
     .ball-spec { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
     .traj-advice { font-size: 0.75rem; color: var(--text-main); background: rgba(56, 189, 248, 0.1); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-top: 8px; line-height: 1.4; }
     .traj-advice b { color: var(--accent-color); }
@@ -316,6 +317,16 @@
           <div class="form-group">
             <label>Board at Arrows</label>
             <input type="number" id="tr-arrow" value="15" min="1" max="39" step="0.5" oninput="onTrajInput()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Foot-to-ball offset (boards)</label>
+            <input type="number" id="tr-offset" value="6" min="0" max="15" step="0.5" oninput="onTrajInput()" />
+          </div>
+          <div class="form-group">
+            <label>Left foot (inside edge)</label>
+            <div class="traj-feet" id="tr-feet">–</div>
           </div>
         </div>
 
@@ -656,7 +667,7 @@
               </tr>
             </tbody>
           </table>
-          <p class="plan-note">All lines are your release board at the foul line, the same mark the Trajectory tab and log use (for now, the board your feet are on).</p>
+          <p class="plan-note">All lines are the board where the ball crosses the foul line, the same mark the Trajectory tab and log use. Your left foot is about 6 boards left of it (set the offset on the Trajectory tab).</p>
         </div>
       </details>
 
@@ -692,7 +703,7 @@
             <tbody>
               <tr><td><b>900 Global Viking Conquest</b><br><span class="muted">Solid · 2000 Abralon · RG 2.51 / 0.052</span><br><span class="muted">Layout (measured 3 Nov): pin ~1¾" above the fingers, just right of the grip centre; globe logo ~2¾" right of the grip, level with the bottom of the fingers. Est. ~5" pin to PAP (PAP not marked).<br>Track (5 Nov): ~1" outside the fingers on the logo side, passing by the thumb, ~2" of flare. Fits a semi-roller with the PAP ~5½" from the grip.</span></td><td>Benchmark</td><td>Fresh oil. Reads early, smooth and predictable.</td></tr>
               <tr><td><b>900 Global Zen Soul</b><br><span class="muted">Hybrid · 4000 Abralon · RG 2.49 / 0.051</span></td><td>Transition</td><td>Fronts burned. Cleaner through the heads, quicker off the dry.</td></tr>
-              <tr><td><b>Storm Lock</b><br><span class="muted">Hybrid · 3000 Abralon · RG 2.48 / 0.054</span></td><td>Heavy oil</td><td>Long or heavy patterns, or carrydown when the Viking skids.</td></tr>
+              <tr><td><b>Storm Lock</b><br><span class="muted">GI-15 Hybrid · RAD-X core · 3000 Abralon · RG 2.48 / 0.054 · MB 0.018</span><br><span class="muted">Resurfaced Dec 2026: 1500 → 3000, back to factory finish. Use Surface: Factory.</span></td><td>Heavy oil</td><td>Long or heavy patterns, or carrydown when the Viking skids.</td></tr>
               <tr><td><b>Brunswick TZone</b><br><span class="muted">Polyester · high gloss</span></td><td>Spares</td><td>Single pins and corner pins. Goes straight.</td></tr>
             </tbody>
           </table>
@@ -792,7 +803,7 @@
             </table>
             <p class="plan-note">Your logs so far: 20–22 → 10–15 struck 24 times in 63 (about 40%); deep inside lines (34–39 → 19–22) struck 3 times in 18 and mostly went light. Keep the deep inside line for when the outside line keeps going high after these moves.</p>
             <ul>
-              <li><b>Line</b> is the board at the foul line, the same as in your log. Set your feet from there with your usual drift.</li>
+              <li><b>Line</b> is the board at the foul line, the same as in your log. Your left foot goes about 6 boards left of it (the Trajectory tab shows the exact board).</li>
               <li>A ½ means aim between two boards. On this pattern half a board at the arrows is the difference between light and the pocket.</li>
               <li>Between these lines, make 2-and-1 moves: follow the miss, and use <b>Next-Shot Tip</b> on the Log tab when it's stubborn.</li>
               <li>When you move left, move your <b>target</b> left too. Moving only your feet a long way with the same target sends the ball across the lane.</li>
@@ -910,7 +921,7 @@
         <dt>Center</dt><dd>Where you're bowling. Sets the oil pattern used by Trajectory and Analytics.</dd>
         <dt>Ball / Lane Status</dt><dd>The ball you threw and the lane condition for that game (Fresh → Transition → Breakdown, Carrydown or Burnout late).</dd>
         <dt>Ball 1 / 2 / 3</dt><dd>Pins per ball. <b>X</b> strike, <b>/</b> spare, <b>-</b> miss (0). Ball 2 fills in as <b>-</b> (shown in grey) once Ball 1 is in, so the score keeps running; change it to your real result. Ball 3 only opens in the 10th after a strike or spare.</dd>
-        <dt>Line / Arrow</dt><dd>Optional. The board you played at the foul line (for now, the board your feet are on) and the board the ball crossed at the arrows. When you enter Ball 1 they fill in from your previous shot, or 20 / 10 for the first shot, so change them if you moved.</dd>
+        <dt>Line / Arrow</dt><dd>Optional. The board where the ball crossed the foul line (not where your feet were; your left foot is about 6 boards left of it) and the board the ball crossed at the arrows. When you enter Ball 1 they fill in from your previous shot, or 20 / 10 for the first shot, so change them if you moved.</dd>
         <dt>Pin rack</dt><dd>Optional. Tap the pins left standing after your first ball. Sets the Ball 1 count and flags splits.</dd>
         <dt>Hit?</dt><dd>Optional. Where the first ball hit: <b>Brooklyn</b> (crossed to the left of the head pin), <b>High</b> (too much head pin), <b>Pocket</b> (1-3), <b>Light</b> (too little head pin), <b>Way light</b> (missed the head pin to the right).</dd>
         <dt>Next-Shot Tip</dt><dd>Reads your logged shots (hit results, or pins left when Hit? is blank) and suggests a move for the next shot: which way, how far, and when to change balls. Tap <b>Use for frame …</b> to set the next frame's Line and Arrow.</dd>
@@ -1509,7 +1520,8 @@
     const BALLS = {
       viking: { name: '900 Global Viking Conquest', rg: 2.51, diff: 0.052, mb: 0.016, cover: 'RB 94 Solid Reactive', finish: '2000 Abralon', oil: 1.25, dry: 1.1 },
       zen: { name: '900 Global Zen Soul', rg: 2.49, diff: 0.051, mb: 0, cover: 'S77 Response Hybrid Reactive', finish: '4000 Abralon', oil: 1.0, dry: 1.0 },
-      lock: { name: 'Storm Lock', rg: 2.48, diff: 0.054, mb: 0.018, cover: 'GI-15 Hybrid Reactive', finish: '3000 Abralon', oil: 1.15, dry: 1.05 },
+      // Resurfaced Dec 2026 (1500 → 3000 Abralon), back to Storm's factory finish.
+      lock: { name: 'Storm Lock', rg: 2.48, diff: 0.054, mb: 0.018, cover: 'GI-15 Hybrid Reactive', finish: '3000 Abralon (resurfaced Dec 2026)', oil: 1.15, dry: 1.05 },
       tzone: { name: 'Brunswick TZone', rg: 2.70, diff: 0.019, mb: 0, cover: 'Polyester', finish: 'High gloss', oil: 0.6, dry: 0.45 }
     };
     // Relative to the factory finish.
@@ -1573,7 +1585,7 @@
         options: ['Move well left (several boards, 2-and-1) to get into the oil that is left.', 'Use your cleanest ball, polished if you can (Zen Soul).', 'Speed up and keep your hand more behind the ball (less rotation).']
       }
     };
-    const TRAJ_INPUTS = ['tr-laydown', 'tr-arrow', 'tr-speed', 'tr-rpm', 'tr-rot', 'tr-tilt', 'tr-ball', 'tr-center', 'tr-status', 'tr-pattern', 'tr-oil', 'tr-surface'];
+    const TRAJ_INPUTS = ['tr-laydown', 'tr-arrow', 'tr-offset', 'tr-speed', 'tr-rpm', 'tr-rot', 'tr-tilt', 'tr-ball', 'tr-center', 'tr-status', 'tr-pattern', 'tr-oil', 'tr-surface'];
 
     function centerName(session) {
       return CENTERS[session.centerId] ? CENTERS[session.centerId].name : (session.center || 'Other center');
@@ -1834,13 +1846,13 @@
       }
       const laydown = solveForPocket(1, 39, p.laydown, v => ({ ...p, laydown: v }));
       if (laydown !== null && laydown !== p.laydown) {
-        add(`Keep arrows ${p.arrow}`, laydown, p.arrow, `<b>${laydown}</b> → ${p.arrow} at the foul line (feet ${side(laydown - p.laydown)})`);
+        add(`Keep arrows ${p.arrow}`, laydown, p.arrow, `<b>${laydown}</b> → ${p.arrow} at the foul line (feet ${side(laydown - p.laydown)}, left foot on ${footText(laydown)})`);
       }
       // 2-and-1 move: feet two boards for every board the eyes move, same direction.
       const dLo = Math.max((1 - p.laydown) / 2, 1 - p.arrow), dHi = Math.min((39 - p.laydown) / 2, 39 - p.arrow);
       const d = solveForPocket(Math.ceil(dLo * 2) / 2, Math.floor(dHi * 2) / 2, 0, v => ({ ...p, laydown: p.laydown + 2 * v, arrow: p.arrow + v }));
       if (d !== null && d !== 0) {
-        add('2-and-1 move', p.laydown + 2 * d, p.arrow + d, `<b>${p.laydown + 2 * d}</b> → <b>${p.arrow + d}</b> (feet ${side(2 * d)}, eyes ${side(d)})`);
+        add('2-and-1 move', p.laydown + 2 * d, p.arrow + d, `<b>${p.laydown + 2 * d}</b> → <b>${p.arrow + d}</b> (feet ${side(2 * d)}, eyes ${side(d)}; left foot on ${footText(p.laydown + 2 * d)})`);
       }
       const best = fixes.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
       fixes.forEach(fx => { fx.best = fx === best; });
@@ -2020,6 +2032,7 @@
           <div><b>Strike score</b> (out of 100)<div class="muted" style="margin-top: 0;">${p.ball.name} · ${centerLabel} · ${LANE_STATUS[p.statusKey].name} · ${p.speed} mph, ${p.rpm} rpm</div></div>
         </div>
         <p class="opt-line">Lay down on <b>${best.laydown}</b> → <b>${best.arrow}</b> at the arrows</p>
+        <p class="muted" style="margin: -4px 0 8px;">Left foot (inside edge) on board <b>${footText(best.laydown)}</b>.</p>
         <table class="opt-table">${rows.map(([name, detail, part]) =>
           `<tr><td>${name}</td><td>${detail}</td><td><span class="opt-bar"><i style="width: ${pct(part)}%"></i></span></td></tr>`).join('')}</table>
         <button class="btn btn-success" id="tr-opt-apply" style="width: 100%;" onclick="applyOptimalLine()">Apply Optimal Line (${best.laydown} → ${best.arrow})</button>
@@ -2113,6 +2126,13 @@
       onTrajInput();
     };
 
+    // Boards in the app are where the ball crosses the foul line; the inside of your left foot
+    // is this many boards to the left of that (Trajectory tab offset, about 6 for you).
+    function footBoard(laydown) {
+      return laydown + readNum('tr-offset', 6);
+    }
+    const footText = laydown => { const f = Math.round(footBoard(laydown) * 2) / 2; return f > 39.5 ? `${f} (off the lane)` : String(f); };
+
     function drawLane() {
       const cvs = document.getElementById('laneCanvas');
       if (!cvs) return;
@@ -2121,6 +2141,7 @@
 
       const p = readTrajParams();
       const shot = runShot(p);
+      document.getElementById('tr-feet').textContent = `Board ${footText(p.laydown)}`;
       const status = LANE_STATUS[p.statusKey];
       document.querySelectorAll('#tr-status-chips button').forEach(b => b.classList.toggle('active', b.dataset.status === p.statusKey));
       document.getElementById('tr-status-info').innerHTML =
@@ -2262,6 +2283,10 @@
       // Board numbers under the foul line
       ctx.fillStyle = '#94a3b8';
       for (let b = 5; b <= 35; b += 5) ctx.fillText(String(b), bx(b), sy(0) + 13);
+      // Left foot (inside edge) just behind the foul line.
+      const footX = bx(Math.min(footBoard(p.laydown), 39.5));
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(footX - 2, sy(0) + 16, 4, 9);
 
       // Where the ball is drawn: touching the head pin, or wherever it left the lane.
       let ballX = bx(shot.endBoard), ballY = sy(shot.pts[shot.pts.length - 1].yIn);
@@ -2856,7 +2881,7 @@
         const laydown = centerStartLine(el.dataset.center, el.dataset.ball);
         el.textContent = laydown === null
           ? 'no pocket line found with eyes on 15'
-          : `${laydown} at the foul line → ${CENTER_EYES} at the arrows`;
+          : `${laydown} at the foul line (left foot ${footText(laydown)}) → ${CENTER_EYES} at the arrows`;
       });
     }
 
