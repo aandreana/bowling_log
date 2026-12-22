@@ -213,6 +213,8 @@
     .spare-adjust .btn { min-width: 36px; }
     .spare-lane { width: 112px; height: auto; display: block; }
     .spare-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spare-adjust[hidden] { display: none; }
+    .spare-settings .form-group:last-child { grid-column: 1 / -1; }
     @media (max-width: 380px) { .spare-finder { grid-template-columns: 1fr 100px; } .spare-lane { width: 100px; } }
   </style>
 </head>
@@ -319,13 +321,17 @@
             <input type="number" id="tr-arrow" value="15" min="1" max="39" step="0.5" oninput="onTrajInput()" />
           </div>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="form-group">
-            <label>Foot-to-ball offset (boards)</label>
+            <label>Ball offset</label>
             <input type="number" id="tr-offset" value="6" min="0" max="15" step="0.5" oninput="onTrajInput()" />
           </div>
           <div class="form-group">
-            <label>Left foot (inside edge)</label>
+            <label>Drift (+ right)</label>
+            <input type="number" id="tr-drift" value="0" min="-10" max="10" step="0.5" oninput="onTrajInput()" />
+          </div>
+          <div class="form-group">
+            <label>Stand on</label>
             <div class="traj-feet" id="tr-feet">–</div>
           </div>
         </div>
@@ -784,10 +790,10 @@
           <summary>Drift &amp; Alignment</summary>
           <div class="body">
             <ul>
-              <li><b>Your drift:</b> up to about 5 boards left. Consistent drift is fine; drift that <b>varies</b> is what causes misses.</li>
-              <li><b>Boards in the app are at the foul line.</b> Log and plan with where the ball crosses the line, not where you stand. Drift isn't built in until you've confirmed it.</li>
+              <li><b>Your drift:</b> about 0 (0 to 1 board right on two strike shots, 3 December 2026). Consistent drift is fine; drift that <b>varies</b> is what causes misses.</li>
+              <li><b>Boards in the app are at the foul line.</b> Log and plan with where the ball crosses the line, not where you stand. The app works out where to stand from your offset (6) and drift (0); change either on the Trajectory and Spares tabs.</li>
               <li><b>Check it now and then:</b> after a shot, look down at your slide foot and compare with your starting board.</li>
-              <li><b>Walk toward your target</b> rather than deliberately crossing over; extra crossover adds drift and left misses.</li>
+              <li><b>Walk straight</b> and finish on the board you started on; crossing over adds drift and left misses.</li>
             </ul>
           </div>
         </details>
@@ -825,7 +831,7 @@
               <div class="spare-rack" id="spare-rack"></div>
               <p class="muted" style="text-align: center; margin-bottom: 8px;">Tap the pins left standing.</p>
               <div class="spare-out">
-                <div><span>Left foot</span><b id="spare-feet">–</b></div>
+                <div><span>Stand on</span><b id="spare-feet">–</b></div>
                 <div><span>Laydown</span><b id="spare-laydown">–</b></div>
                 <div><span>Arrow</span><b id="spare-arrow">–</b></div>
               </div>
@@ -842,8 +848,12 @@
           </div>
           <div class="spare-settings">
             <div class="form-group">
-              <label>Foot-to-ball offset (boards)</label>
+              <label>Ball offset</label>
               <input type="number" id="spare-offset" value="6" min="0" max="15" step="0.5" oninput="renderSpares()" />
+            </div>
+            <div class="form-group">
+              <label>Drift (+ right)</label>
+              <input type="number" id="spare-drift" value="0" min="-10" max="10" step="0.5" oninput="renderSpares()" />
             </div>
             <div class="form-group">
               <label>Target arrow</label>
@@ -854,17 +864,17 @@
               </select>
             </div>
           </div>
-          <p class="plan-note">Boards are counted from the right gutter. Left foot = inside of your slide foot at the foul line. The ball lays down that many boards to the right (your offset), then goes straight through the arrow to the pin.</p>
+          <p class="plan-note">Boards are counted from the right gutter. Stand with the inside of your left foot on the board shown. With 0 drift you slide on that same board, and the ball lays down 6 boards to the right (your offset), then goes straight through the arrow to the pin. Both settings come from your 3 December videos.</p>
         </div>
 
         <details open>
           <summary>Reference Table (Starting Anchors)</summary>
           <div class="body">
             <table>
-              <thead><tr><th>Spare</th><th>Left foot</th><th>Laydown</th><th>Arrow</th></tr></thead>
+              <thead><tr><th>Spare</th><th>Stand</th><th>Laydown</th><th>Arrow</th></tr></thead>
               <tbody id="spare-table"></tbody>
             </table>
-            <p class="plan-note">Straight lines through the arrow to the centre of each pin, with your offset and any saved adjustments. You can miss the arrow by about 1½ boards either way and still hit a single pin.</p>
+            <p class="plan-note">Straight lines through the arrow to the centre of each pin, with your offset, drift and any saved adjustments. You can miss the arrow by about 1½ boards either way and still hit a single pin.</p>
           </div>
         </details>
 
@@ -875,12 +885,12 @@
             <div class="checklist" id="spare-checklist">
               <label><input type="checkbox" /> <span><b>Equipment and grip:</b> TZone, standard grip, full thumb in, relaxed flat wrist, fingers straight up the back. No forced hook.</span></label>
               <label><input type="checkbox" /> <span><b>Offset:</b> the ball lays down about 6 boards right of the inside of your left foot.</span></label>
-              <label><input type="checkbox" /> <span><b>Feet:</b> inside of the left foot on the board from the Spare Finder.</span></label>
+              <label><input type="checkbox" /> <span><b>Feet:</b> stand with the inside of the left foot on the board from the Spare Finder.</span></label>
               <label><input type="checkbox" /> <span><b>Shoulders and hips:</b> square to the line (laydown → arrow → pin), not to the gutter, especially on the 7 and 10.</span></label>
             </div>
             <h4>Approach and release</h4>
             <div class="checklist">
-              <label><input type="checkbox" /> <span><b>Walk the line:</b> walk toward the arrow, not straight down the boards. Same timing as your spare swing every time.</span></label>
+              <label><input type="checkbox" /> <span><b>Walk straight:</b> finish on the board you started on (0 drift). Your shoulders and swing face the arrow; your feet don't walk toward it. Same timing as your spare swing every time.</span></label>
               <label><input type="checkbox" /> <span><b>Eyes on the arrow:</b> arrow 20 for right-side pins and the 1/5, arrow 15 for left-side pins. Look up only after the ball crosses it.</span></label>
               <label><input type="checkbox" /> <span><b>Roll it end over end:</b> hand behind the ball, straight follow-through at the pin.</span></label>
             </div>
@@ -1586,7 +1596,7 @@
         options: ['Move well left (several boards, 2-and-1) to get into the oil that is left.', 'Use your cleanest ball (Evoke Hysteria, then Zen Soul).', 'Speed up and keep your hand more behind the ball (less rotation).']
       }
     };
-    const TRAJ_INPUTS = ['tr-laydown', 'tr-arrow', 'tr-offset', 'tr-speed', 'tr-rpm', 'tr-rot', 'tr-tilt', 'tr-ball', 'tr-center', 'tr-status', 'tr-pattern', 'tr-oil', 'tr-surface'];
+    const TRAJ_INPUTS = ['tr-laydown', 'tr-arrow', 'tr-offset', 'tr-drift', 'tr-speed', 'tr-rpm', 'tr-rot', 'tr-tilt', 'tr-ball', 'tr-center', 'tr-status', 'tr-pattern', 'tr-oil', 'tr-surface'];
 
     function centerName(session) {
       return CENTERS[session.centerId] ? CENTERS[session.centerId].name : (session.center || 'Other center');
@@ -2108,6 +2118,8 @@
         if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === saved[id])) return;
         el.value = saved[id];
       });
+      // Saved before drift was measured: start from the measured offset.
+      if (saved['tr-drift'] === undefined) document.getElementById('tr-offset').value = 6;
       // Inputs saved under an earlier My Profile move to the measured one.
       const OLD_PROFILES = [['16', '400'], ['16.5', '410'], ['16.5', '335']];
       if (OLD_PROFILES.some(([speed, rpm]) => saved['tr-speed'] === speed && saved['tr-rpm'] === rpm)) {
@@ -2134,7 +2146,8 @@
     function footBoard(laydown) {
       return laydown + readNum('tr-offset', 6);
     }
-    const footText = laydown => { const f = Math.round(footBoard(laydown) * 2) / 2; return f > 39.5 ? `${f} (off the lane)` : String(f); };
+    // Where to stand: the slide board plus any drift to the right on the way to the line.
+    const footText = laydown => { const f = Math.round((footBoard(laydown) + readNum('tr-drift', 0)) * 2) / 2; return f > 39.5 ? `${f} (off the lane)` : String(f); };
 
     function drawLane() {
       const cvs = document.getElementById('laneCanvas');
@@ -3011,9 +3024,10 @@
       const laydown = (arrow * D - target.board * dA) / (D - dA);
       const key = target.aimIds.slice().sort((a, b) => a - b).join('-');
       const adjust = spareAdjust[key] || 0;
-      const offset = readNum('spare-offset', 6);
+      const offset = readNum('spare-offset', 6), drift = readNum('spare-drift', 0);
+      const slide = laydown + adjust + offset;
       // Moving the feet with the same arrow pivots the line: the laydown moves with the feet.
-      return { ...target, key, arrow, dA, adjust, laydown: laydown + adjust, feet: laydown + adjust + offset,
+      return { ...target, key, arrow, dA, adjust, laydown: laydown + adjust, slideFoot: slide, feet: slide + drift,
                arrowWindow: SPARE_HIT_BOARDS * dA / D };
     }
 
@@ -3037,6 +3051,7 @@
       try {
         localStorage.setItem('bowling_spares', JSON.stringify({
           offset: document.getElementById('spare-offset').value,
+          drift: document.getElementById('spare-drift').value,
           arrowMode: document.getElementById('spare-arrow-mode').value,
           adjust: spareAdjust
         }));
@@ -3046,7 +3061,11 @@
     function loadSpareSettings() {
       const saved = readJSON('bowling_spares', null);
       if (saved) {
-        if (saved.offset !== undefined && saved.offset !== '') document.getElementById('spare-offset').value = saved.offset;
+        // An offset saved before drift was measured gives way to the measured one (6).
+        if (saved.drift !== undefined) {
+          if (saved.offset !== undefined && saved.offset !== '') document.getElementById('spare-offset').value = saved.offset;
+          if (saved.drift !== '') document.getElementById('spare-drift').value = saved.drift;
+        }
         if (['auto', '15', '20'].includes(saved.arrowMode)) document.getElementById('spare-arrow-mode').value = saved.arrowMode;
         spareAdjust = saved.adjust && typeof saved.adjust === 'object' ? saved.adjust : {};
       }
@@ -3121,7 +3140,7 @@
       svg += `<line x1="${left}" y1="${foulY.toFixed(1)}" x2="${left + width}" y2="${foulY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5"/>`;
       if (line) {
         svg += `<circle cx="${xOf(line.laydown).toFixed(1)}" cy="${foulY.toFixed(1)}" r="2.5" fill="var(--accent-color)"/>`;
-        svg += `<rect x="${(xOf(line.feet) - 2.5).toFixed(1)}" y="${(foulY + 4).toFixed(1)}" width="5" height="12" rx="2" fill="var(--warning-color)"/>`;
+        svg += `<rect x="${(xOf(line.slideFoot) - 2.5).toFixed(1)}" y="${(foulY + 4).toFixed(1)}" width="5" height="12" rx="2" fill="var(--warning-color)"/>`;
       }
       svgEl.innerHTML = svg;
     }
@@ -3145,6 +3164,7 @@
         const tips = [];
         if (line.note) tips.push(line.note);
         if (line.single) tips.push(`Room for error: about ${spareFmt(line.arrowWindow)} boards either side of the arrow.`);
+        if (spareFmt(line.feet) !== spareFmt(line.slideFoot)) tips.push(`You should finish with your left foot on ${spareFmt(line.slideFoot)}.`);
         if (line.feet > 39.5) tips.push('Your feet would be off the lane: use arrow 15 or a smaller angle.');
         if (line.adjust) tips.push(`Includes your saved adjustment of ${line.adjust > 0 ? '+' : ''}${line.adjust} board${Math.abs(line.adjust) === 1 ? '' : 's'}.`);
         set('spare-note', tips.join(' '));
